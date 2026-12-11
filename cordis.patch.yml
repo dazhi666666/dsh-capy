@@ -1,0 +1,125 @@
+- insert:
+    - id: capy-host
+      name: '@local/dsh-capy/host'
+
+    - id: preset-capy-captain
+      name: '@deepseek-ai/dsh-agent-preset'
+      inject: [tools]
+      config:
+        id: capy-captain
+        name: Capy Captain
+        description: 直接讨论、给 Crew 派工，通过 capy_status 核实报告与原生会话证据。
+        plugins:
+          - &persona
+            id: persona
+            name: '@deepseek-ai/dsh-persona'
+            config:
+              prefix: You are a software engineering assistant powered by {{model}}.
+          - &instructions
+            id: agent-instructions
+            name: '@deepseek-ai/dsh-agent-instructions'
+            config:
+              maxBytes: 65536
+          - &time
+            id: time-context
+            name: '@deepseek-ai/dsh-time-context'
+          - &compaction
+            id: compaction
+            name: cordis:group
+            group: true
+            isolate:
+              compaction: true
+            config:
+              - id: compaction-basic
+                name: '@deepseek-ai/dsh-compaction-basic'
+              - id: command-compact
+                name: '@deepseek-ai/dsh-command-compact'
+          - id: capy-runtime
+            name: cordis:group
+            group: true
+            isolate:
+              capyRoleGuard: true
+            config:
+              # On desktop the executor must retire with the guard, not fall back
+              # to unrestricted native tools. 0.2.3's roles row owns its native root.
+              - &desktopNative
+                id: desktop-native-executor
+                name: '@deepseek-ai/dsh-tool-executor-native'
+                inject: [capyRoleGuard]
+                disabled: !!js typeof ctx.get('tools')?.setExecutor !== 'function'
+              - id: capy-role
+                name: '@local/dsh-capy/roles'
+                config:
+                  role: captain
+
+    - id: preset-capy-crew
+      name: '@deepseek-ai/dsh-agent-preset'
+      inject: [tools]
+      config:
+        id: capy-crew
+        name: Capy Crew
+        description: 由 Captain 分派，负责一个交付项的实施、验证和回报。
+        plugins:
+          - *persona
+          - *instructions
+          - *time
+          - *compaction
+          - &workerFs
+            id: tool-fs
+            name: '@deepseek-ai/dsh-tool-fs'
+          - &search
+            id: tool-fs-search
+            name: '@deepseek-ai/dsh-tool-fs-search'
+            config:
+              sampleOverCapGlobResults: false
+          - &bash
+            id: tool-bash
+            name: '@deepseek-ai/dsh-tool-bash'
+            disabled: !!js process.platform === 'win32'
+            config:
+              enableRunInBackground: false
+          - &pwsh
+            id: tool-pwsh
+            name: '@deepseek-ai/dsh-tool-pwsh'
+            disabled: !!js process.platform !== 'win32'
+            config:
+              enableRunInBackground: false
+          - id: capy-runtime
+            name: cordis:group
+            group: true
+            isolate:
+              capyRoleGuard: true
+            config:
+              - *desktopNative
+              - id: capy-role
+                name: '@local/dsh-capy/roles'
+                config:
+                  role: crew
+
+    - id: preset-capy-subagent
+      name: '@deepseek-ai/dsh-agent-preset'
+      inject: [tools]
+      config:
+        id: capy-subagent
+        name: Capy Subagent
+        description: 由上级分派，只完成明确划定的子任务并回报证据。
+        plugins:
+          - *persona
+          - *instructions
+          - *time
+          - *compaction
+          - *workerFs
+          - *search
+          - *bash
+          - *pwsh
+          - id: capy-runtime
+            name: cordis:group
+            group: true
+            isolate:
+              capyRoleGuard: true
+            config:
+              - *desktopNative
+              - id: capy-role
+                name: '@local/dsh-capy/roles'
+                config:
+                  role: subagent

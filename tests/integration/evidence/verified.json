@@ -1,0 +1,725 @@
+{
+  "date": "2026-12-11T16:44:35.359Z",
+  "package": "@local/dsh-capy",
+  "version": "0.1.0",
+  "tarballSha256": "f2f1c22df06330cdb865b29751faa313c803fff1b7005ebdf0e8deae62fd3d21",
+  "fixture": {
+    "provider": "capy-integration/fixture",
+    "implementation": "deterministic local JavaScript LlmAdapter, CPU only; no provider API or API key",
+    "platform": "win32",
+    "arch": "x64"
+  },
+  "definition": "Only model output was scripted locally; Loader, role mounts, native tools, storage, Session creation/continuation, notices, reviews, and exports were not mocked.",
+  "runs": [
+    {
+      "version": "0.2.3-alpha.4",
+      "node": "24.22.3",
+      "electron": null,
+      "profile": "web",
+      "level": "official exact-version CLI Web Host, full Session/role/FS/export acceptance (not Desktop UI)",
+      "tarball": "f2f1c22df06330cdb865b29751faa313c803fff1b7005ebdf0e8deae62fd3d21",
+      "modelRoutes": [
+        "capy-integration/fixture"
+      ],
+      "hostRows": [
+        {
+          "id": "capy-host",
+          "name": "@local/dsh-capy/host",
+          "state": 2
+        }
+      ],
+      "sharedPeerModuleIdentities": {
+        "@deepseek-ai/dsh-scope": true,
+        "@deepseek-ai/dsh-tools": true,
+        "@deepseek-ai/dsh-llm": true
+      },
+      "control": {
+        "preset": "standard",
+        "rosterBefore": [
+          "standard",
+          "ptc",
+          "minimal",
+          "cordis"
+        ],
+        "addedPresets": [
+          "capy-captain",
+          "capy-crew",
+          "capy-subagent"
+        ],
+        "identicalToolCount": 32,
+        "identicalCommandCount": 6,
+        "defaultCatalogSha256": "c62cd1080e195fb753b630e50b0894f0c6736971884e945ca8edcc5790127705",
+        "capyRoleMountedOnDefault": false
+      },
+      "sessions": [
+        {
+          "id": "session-53009152-9a2d-43e6-874b-d19b5c5d4905",
+          "preset": "capy-captain",
+          "parent": null,
+          "depth": 0,
+          "logFormat": 4,
+          "roleModuleActive": true,
+          "tools": [
+            "capy_decision",
+            "capy_dispatch",
+            "capy_review",
+            "capy_revisit",
+            "capy_status",
+            "capy_stop"
+          ],
+          "turns": 6,
+          "calls": [
+            {
+              "tool": "capy_dispatch",
+              "turn": 1,
+              "call": 22,
+              "result": 26,
+              "ok": true
+            },
+            {
+              "tool": "capy_revisit",
+              "turn": 3,
+              "call": 46,
+              "result": 47,
+              "ok": true
+            },
+            {
+              "tool": "capy_review",
+              "turn": 6,
+              "call": 78,
+              "result": 80,
+              "ok": true
+            },
+            {
+              "tool": "capy_status",
+              "turn": 6,
+              "call": 84,
+              "result": 85,
+              "ok": true
+            }
+          ],
+          "notices": [
+            {
+              "seq": 36,
+              "child": "514158d9-b34c-400f-afc0-23c055d80a64",
+              "stop": "completed"
+            },
+            {
+              "seq": 59,
+              "child": "514158d9-b34c-400f-afc0-23c055d80a64",
+              "stop": "completed"
+            },
+            {
+              "seq": 68,
+              "child": "514158d9-b34c-400f-afc0-23c055d80a64",
+              "stop": "completed"
+            }
+          ]
+        },
+        {
+          "id": "514158d9-b34c-400f-afc0-23c055d80a64",
+          "preset": "capy-crew",
+          "parent": "session-53009152-9a2d-43e6-874b-d19b5c5d4905",
+          "depth": 1,
+          "logFormat": 4,
+          "roleModuleActive": true,
+          "tools": [
+            "apply_patch",
+            "capy_dispatch",
+            "capy_report",
+            "capy_review",
+            "capy_revisit",
+            "capy_status",
+            "capy_stop",
+            "edit",
+            "glob",
+            "grep",
+            "pwsh",
+            "read",
+            "read_image",
+            "write"
+          ],
+          "toolsOnHumanContinuation": [
+            "capy_report",
+            "capy_review",
+            "capy_revisit",
+            "capy_status",
+            "capy_stop",
+            "glob",
+            "grep",
+            "read",
+            "read_image"
+          ],
+          "turns": 3,
+          "calls": [
+            {
+              "tool": "write",
+              "turn": 1,
+              "call": 16,
+              "result": 17,
+              "ok": true
+            },
+            {
+              "tool": "write",
+              "turn": 1,
+              "call": 21,
+              "result": 22,
+              "ok": false
+            },
+            {
+              "tool": "capy_report",
+              "turn": 1,
+              "call": 26,
+              "result": 27,
+              "ok": true
+            },
+            {
+              "tool": "capy_dispatch",
+              "turn": 2,
+              "call": 38,
+              "result": 40,
+              "ok": true
+            },
+            {
+              "tool": "read",
+              "turn": 3,
+              "call": 62,
+              "result": 63,
+              "ok": true
+            },
+            {
+              "tool": "capy_review",
+              "turn": 3,
+              "call": 67,
+              "result": 68,
+              "ok": true
+            },
+            {
+              "tool": "capy_report",
+              "turn": 3,
+              "call": 72,
+              "result": 73,
+              "ok": true
+            }
+          ],
+          "notices": [
+            {
+              "seq": 48,
+              "child": "f8c3c6b5-1d6b-4b86-9cb9-23498f7ba515",
+              "stop": "completed"
+            }
+          ]
+        },
+        {
+          "id": "f8c3c6b5-1d6b-4b86-9cb9-23498f7ba515",
+          "preset": "capy-subagent",
+          "parent": "514158d9-b34c-400f-afc0-23c055d80a64",
+          "depth": 2,
+          "logFormat": 4,
+          "roleModuleActive": true,
+          "tools": [
+            "capy_report",
+            "capy_status",
+            "glob",
+            "grep",
+            "read",
+            "read_image"
+          ],
+          "turns": 1,
+          "calls": [
+            {
+              "tool": "read",
+              "turn": 1,
+              "call": 16,
+              "result": 17,
+              "ok": true
+            },
+            {
+              "tool": "write",
+              "turn": 1,
+              "call": 21,
+              "result": 22,
+              "ok": false
+            },
+            {
+              "tool": "capy_dispatch",
+              "turn": 1,
+              "call": 26,
+              "result": 27,
+              "ok": false
+            },
+            {
+              "tool": "capy_report",
+              "turn": 1,
+              "call": 31,
+              "result": 32,
+              "ok": true
+            }
+          ],
+          "notices": []
+        }
+      ],
+      "sameCrewRevisited": "514158d9-b34c-400f-afc0-23c055d80a64",
+      "managementAfterColdResume": "cold-existing-child",
+      "product": {
+        "file": "crew-output.txt",
+        "sha256": "38aaf3d56e77da26091cbe6fbfd92ff9a9c60cec9b65885d08960ea3a7b831c9",
+        "bytes": 46
+      },
+      "scopeRejections": {
+        "writerOutsideCheckout": "Error: Capy: write target is outside the assigned checkout or belongs to Git metadata",
+        "readOnlyWrite": "Error: unknown tool \"write\"; tools you can call directly: read, read_image, glob, grep, capy_status, capy_report",
+        "readOnlyDelegation": "Error: unknown tool \"capy_dispatch\"; tools you can call directly: read, read_image, glob, grep, capy_status, capy_report"
+      },
+      "nativeReview": {
+        "crew": {
+          "key": "crew-check",
+          "accepted": true,
+          "proof": [
+            {
+              "seq": 63,
+              "turn": 3,
+              "tool": "read",
+              "ok": true
+            }
+          ],
+          "prHead": null
+        },
+        "subagent": {
+          "key": "leaf-audit",
+          "accepted": true,
+          "proof": [
+            {
+              "seq": 17,
+              "turn": 1,
+              "tool": "read",
+              "ok": true
+            },
+            {
+              "seq": 22,
+              "turn": 1,
+              "tool": "write",
+              "ok": false
+            }
+          ],
+          "prHead": null
+        }
+      },
+      "finalBoard": [
+        {
+          "key": "crew-check",
+          "phase": "done",
+          "owner": "514158d9-b34c-400f-afc0-23c055d80a64",
+          "nativeTeamTask": "task-1"
+        },
+        {
+          "key": "leaf-audit",
+          "phase": "done",
+          "owner": "f8c3c6b5-1d6b-4b86-9cb9-23498f7ba515",
+          "nativeTeamTask": "task-2"
+        }
+      ],
+      "bareStart": {
+        "kind": "error",
+        "text": "/capy [start <task> | status [key] | stop [key] | revisit <key> <message> | export <key> [report|handoff] | resume]"
+      },
+      "workspaceExports": [
+        {
+          "format": "report",
+          "file": "crew-check-6fa27f2435-73.md",
+          "bytes": 485,
+          "sha256": "c10aaaf48ea16bacca4cc28101fabc4ff0b9b30c1c2aaa123e0f87a46a4bb8b1",
+          "repeatOutcome": "error",
+          "preservedExisting": true
+        },
+        {
+          "format": "handoff",
+          "file": "crew-check-6fa27f2435-73.md",
+          "bytes": 623,
+          "sha256": "c719d731f62dc6d712a450cab561d7ba911659a00bc9e19014acd657101fa175",
+          "repeatOutcome": "error",
+          "preservedExisting": true
+        }
+      ]
+    },
+    {
+      "version": "0.2.2-rc.5",
+      "node": "24.21.0",
+      "electron": "44.7.0",
+      "profile": "desktop",
+      "level": "installed private Desktop Host, full Session/role/FS/export acceptance",
+      "tarball": "f2f1c22df06330cdb865b29751faa313c803fff1b7005ebdf0e8deae62fd3d21",
+      "modelRoutes": [
+        "capy-integration/fixture"
+      ],
+      "hostRows": [
+        {
+          "id": "capy-host",
+          "name": "@local/dsh-capy/host",
+          "state": 2
+        }
+      ],
+      "sharedPeerModuleIdentities": {
+        "@deepseek-ai/dsh-scope": true,
+        "@deepseek-ai/dsh-tools": true,
+        "@deepseek-ai/dsh-llm": true
+      },
+      "control": {
+        "preset": "standard",
+        "rosterBefore": [
+          "standard",
+          "ptc",
+          "minimal",
+          "cordis"
+        ],
+        "addedPresets": [
+          "capy-captain",
+          "capy-crew",
+          "capy-subagent"
+        ],
+        "identicalToolCount": 32,
+        "identicalCommandCount": 6,
+        "defaultCatalogSha256": "043f28f1fa0d4fd7456c148ae01a7b9cc0b5bcfc44b59f2c82438d01b5fe89fa",
+        "capyRoleMountedOnDefault": false
+      },
+      "sessions": [
+        {
+          "id": "session-3a0416bc-6be8-44fd-bf34-07f518eb6591",
+          "preset": "capy-captain",
+          "parent": null,
+          "depth": 0,
+          "logFormat": 4,
+          "roleModuleActive": true,
+          "tools": [
+            "capy_decision",
+            "capy_dispatch",
+            "capy_review",
+            "capy_revisit",
+            "capy_status",
+            "capy_stop"
+          ],
+          "turns": 6,
+          "calls": [
+            {
+              "tool": "capy_dispatch",
+              "turn": 1,
+              "call": 22,
+              "result": 26,
+              "ok": true
+            },
+            {
+              "tool": "capy_revisit",
+              "turn": 3,
+              "call": 46,
+              "result": 47,
+              "ok": true
+            },
+            {
+              "tool": "capy_review",
+              "turn": 6,
+              "call": 78,
+              "result": 80,
+              "ok": true
+            },
+            {
+              "tool": "capy_status",
+              "turn": 6,
+              "call": 84,
+              "result": 85,
+              "ok": true
+            }
+          ],
+          "notices": [
+            {
+              "seq": 36,
+              "child": "07e9fc7c-2bd9-4943-b482-32e64db48b32",
+              "stop": "completed"
+            },
+            {
+              "seq": 59,
+              "child": "07e9fc7c-2bd9-4943-b482-32e64db48b32",
+              "stop": "completed"
+            },
+            {
+              "seq": 69,
+              "child": "07e9fc7c-2bd9-4943-b482-32e64db48b32",
+              "stop": "completed"
+            }
+          ]
+        },
+        {
+          "id": "07e9fc7c-2bd9-4943-b482-32e64db48b32",
+          "preset": "capy-crew",
+          "parent": "session-3a0416bc-6be8-44fd-bf34-07f518eb6591",
+          "depth": 1,
+          "logFormat": 4,
+          "roleModuleActive": true,
+          "tools": [
+            "capy_dispatch",
+            "capy_report",
+            "capy_review",
+            "capy_revisit",
+            "capy_status",
+            "capy_stop",
+            "edit",
+            "glob",
+            "grep",
+            "pwsh",
+            "read",
+            "read_image",
+            "write"
+          ],
+          "toolsOnHumanContinuation": [
+            "capy_report",
+            "capy_review",
+            "capy_revisit",
+            "capy_status",
+            "capy_stop",
+            "glob",
+            "grep",
+            "read",
+            "read_image"
+          ],
+          "turns": 3,
+          "calls": [
+            {
+              "tool": "write",
+              "turn": 1,
+              "call": 16,
+              "result": 17,
+              "ok": true
+            },
+            {
+              "tool": "write",
+              "turn": 1,
+              "call": 21,
+              "result": 22,
+              "ok": false
+            },
+            {
+              "tool": "capy_report",
+              "turn": 1,
+              "call": 26,
+              "result": 27,
+              "ok": true
+            },
+            {
+              "tool": "capy_dispatch",
+              "turn": 2,
+              "call": 38,
+              "result": 40,
+              "ok": true
+            },
+            {
+              "tool": "read",
+              "turn": 3,
+              "call": 62,
+              "result": 63,
+              "ok": true
+            },
+            {
+              "tool": "capy_review",
+              "turn": 3,
+              "call": 67,
+              "result": 68,
+              "ok": true
+            },
+            {
+              "tool": "capy_report",
+              "turn": 3,
+              "call": 72,
+              "result": 73,
+              "ok": true
+            }
+          ],
+          "notices": [
+            {
+              "seq": 48,
+              "child": "cd31e2c3-3ab3-45f4-8815-5faa8f5b52bb",
+              "stop": "completed"
+            }
+          ]
+        },
+        {
+          "id": "cd31e2c3-3ab3-45f4-8815-5faa8f5b52bb",
+          "preset": "capy-subagent",
+          "parent": "07e9fc7c-2bd9-4943-b482-32e64db48b32",
+          "depth": 2,
+          "logFormat": 4,
+          "roleModuleActive": true,
+          "tools": [
+            "capy_report",
+            "capy_status",
+            "glob",
+            "grep",
+            "read",
+            "read_image"
+          ],
+          "turns": 1,
+          "calls": [
+            {
+              "tool": "read",
+              "turn": 1,
+              "call": 16,
+              "result": 17,
+              "ok": true
+            },
+            {
+              "tool": "write",
+              "turn": 1,
+              "call": 21,
+              "result": 22,
+              "ok": false
+            },
+            {
+              "tool": "capy_dispatch",
+              "turn": 1,
+              "call": 26,
+              "result": 27,
+              "ok": false
+            },
+            {
+              "tool": "capy_report",
+              "turn": 1,
+              "call": 31,
+              "result": 32,
+              "ok": true
+            }
+          ],
+          "notices": []
+        }
+      ],
+      "sameCrewRevisited": "07e9fc7c-2bd9-4943-b482-32e64db48b32",
+      "managementAfterColdResume": "cold-existing-child",
+      "product": {
+        "file": "crew-output.txt",
+        "sha256": "38aaf3d56e77da26091cbe6fbfd92ff9a9c60cec9b65885d08960ea3a7b831c9",
+        "bytes": 46
+      },
+      "scopeRejections": {
+        "writerOutsideCheckout": "Error: Capy: write target is outside the assigned checkout or belongs to Git metadata",
+        "readOnlyWrite": "Error: Capy: write is outside the current role or live grant.",
+        "readOnlyDelegation": "Error: Capy: capy_dispatch is outside the current role or live grant."
+      },
+      "nativeReview": {
+        "crew": {
+          "key": "crew-check",
+          "accepted": true,
+          "proof": [
+            {
+              "seq": 63,
+              "turn": 3,
+              "tool": "read",
+              "ok": true
+            }
+          ],
+          "prHead": null
+        },
+        "subagent": {
+          "key": "leaf-audit",
+          "accepted": true,
+          "proof": [
+            {
+              "seq": 17,
+              "turn": 1,
+              "tool": "read",
+              "ok": true
+            },
+            {
+              "seq": 22,
+              "turn": 1,
+              "tool": "write",
+              "ok": false
+            }
+          ],
+          "prHead": null
+        }
+      },
+      "finalBoard": [
+        {
+          "key": "crew-check",
+          "phase": "done",
+          "owner": "07e9fc7c-2bd9-4943-b482-32e64db48b32",
+          "nativeTeamTask": "task-1"
+        },
+        {
+          "key": "leaf-audit",
+          "phase": "done",
+          "owner": "cd31e2c3-3ab3-45f4-8815-5faa8f5b52bb",
+          "nativeTeamTask": "task-2"
+        }
+      ],
+      "bareStart": {
+        "kind": "error",
+        "text": "/capy [start <task> | status [key] | stop [key] | revisit <key> <message> | export <key> [report|handoff] | resume]"
+      },
+      "workspaceExports": [
+        {
+          "format": "report",
+          "file": "crew-check-5a5f70ad90-73.md",
+          "bytes": 485,
+          "sha256": "d777fcccb5afffa733e2cf60d637247d1e51e277c29d5bf0625dabaafb4886c4",
+          "repeatOutcome": "error",
+          "preservedExisting": true
+        },
+        {
+          "format": "handoff",
+          "file": "crew-check-5a5f70ad90-73.md",
+          "bytes": 623,
+          "sha256": "58b1d74862bb162903c8c77b746cdd53a87691392b64be9c02e5d8d7574499ec",
+          "repeatOutcome": "error",
+          "preservedExisting": true
+        }
+      ]
+    }
+  ],
+  "desktopUI": {
+    "version": "0.2.2-rc.5",
+    "node": "24.21.0",
+    "electron": "44.7.0",
+    "surface": "dsh-app://app/",
+    "mode": "Temporary dev-mode Electron shell with original installed app.asar main/preload/renderer/private Host; no OS registration/updater. Not a browser on the Web Host URL.",
+    "rendererInteractions": [
+      "Skip keyless welcome",
+      "Explicitly select Capy Captain from the ordinary preset picker",
+      "Submit and see a scripted turn",
+      "Select slash command from suggestions; submit start and status from the real composer"
+    ],
+    "commands": [
+      "/capy start QA_ROOT_DISPATCH",
+      "/capy status"
+    ],
+    "observedHttpResponses": [
+      "/api/commands/list",
+      "/api/commands/list",
+      "/api/commands/list",
+      "/api/session/prompt",
+      "/api/commands/execute",
+      "/api/commands/execute"
+    ],
+    "status": {
+      "rootId": "session-3e21c4c5-2b44-4971-8c4e-ede6b51f0f15",
+      "role": "captain",
+      "paused": false,
+      "team": true,
+      "capacity": null,
+      "tasks": [
+        {
+          "key": "crew-check",
+          "title": "crew-check",
+          "role": "crew",
+          "phase": "review",
+          "childId": "fce10e2b-4601-47b9-a509-0506de18935f",
+          "teamId": "task-1",
+          "reason": null,
+          "needsDecision": false
+        }
+      ]
+    },
+    "screenshot": "desktop-rc5.png"
+  },
+  "alphaSource": {
+    "checkout": "da0d9842537f4ce472691d53ad9467eaa5a0b0a8",
+    "method": "Official prebuilt runtime (not a rebuild): normalized source content in the published CLI, app-boot profile, commands, subagent manager and preset registry matched the local checkout."
+  }
+}

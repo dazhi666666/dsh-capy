@@ -1,0 +1,28 @@
+{
+  "name": "@local/dsh-capy",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Capy 的 Captain / Crew / Subagent 协作流程，基于 DeepSeek Harness 原生会话与任务板。",
+  "exports": {
+    ".": "./lib/host.js",
+    "./host": "./lib/host.js",
+    "./roles": "./lib/roles.js",
+    "./locale/*.json": "./locale/*.json",
+    "./icon": "./icon.svg"
+  },
+  "files": ["lib", "cordis.patch.yml", "locale", "icon.svg", "README.md", "docs"],
+  "dsh": { "bundle": { "patch": "./cordis.patch.yml" } },
+  "engines": { "dsh": "0.2.3-alpha.4 || 0.2.2-rc.5" },
+  "peerDependencies": {
+    "@deepseek-ai/dsh-scope": "0.2.3-alpha.4 || 0.2.2-rc.5",
+    "@deepseek-ai/dsh-tools": "0.2.3-alpha.4 || 0.2.2-rc.5",
+    "@deepseek-ai/dsh-llm": "0.2.3-alpha.4 || 0.2.2-rc.5"
+  },
+  "dependencies": { "zod": "4.6.7" },
+  "bundleDependencies": ["zod"],
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "test": "node scripts/build.mjs && node --test tests/*.test.mjs"
+  }
+}
