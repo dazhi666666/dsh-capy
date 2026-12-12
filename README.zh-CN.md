@@ -1,0 +1,89 @@
+# Capy for DeepSeek Harness · 0.2.0
+
+[English](README.md) | **中文**
+
+Capy 把一项工作交给一个可以持续追问的 **Crew**。**Captain** 留在用户对话里讨论方案、派工和验收；Crew 默认自己调查、实现和验证，只有独立子任务值得拆分时才派 **Subagent**。三者是 DSH 的不同角色预设和真实会话，不是在同一段回复里扮演三个角色。
+
+## 安装与第一次使用
+
+1. 下载 [免构建安装包](dist/local-dsh-capy-0.2.0.tgz)。在目标 DSH 的 **插件 → 添加插件** 中输入下载文件的绝对路径，安装并启用。包内已有 `lib/` 和 Zod，不需要编译或另装 npm 依赖。请保留安装包以便恢复。
+2. 在插件清单中确认 `@local/dsh-capy/host` 已激活，而不只是组合包已启用。**新建空白根会话**，选择 **Capy Captain**。不用更改默认预设；不要在根会话中直接选择 Crew 或 Subagent，它们需要真实的父级委派。
+3. 可以直接讨论，也可以发送 `/capy start 给示例 CLI 增加 --dry-run，并用测试覆盖`。第一次派工只初始化此根会话的 Team；以后若手动关闭 Team，需要自己重新开启。子会话在原生「子智能体」面板中：展开具名 Crew，可查看执行记录、直接追问或停止。
+
+**版本选择**：这是主版 0.1.0 的升级，保持原预设和任务存储格式。它和独立版 1.0.0 同名 `@local/dsh-capy`，预设不同，不要在同一配置混装。切换前结束在途委托，保留旧包与配置；旧独立版会话仍需要其原预设。
+
+命令行方式请使用**对应运行时**的 CLI。以下示例在本仓库根目录执行，按实际安装位置修改命令。Windows 桌面版需先启动过一次、初始化 `desktop` 配置并完全退出：
+
+```powershell
+& 'D:\DeepSeek Harness 桌面版\resources\runtime\cli\bin\dsh.cmd' plugin --profile desktop add "file:$((Resolve-Path .\dist\local-dsh-capy-0.2.0.tgz).Path)" --offline --ignore-scripts
+```
+
+使用目标 Web 版 CLI 时：
+
+```powershell
+node 'D:\deepseek-harness\apps\cli\lib\bin.js' plugin --profile web add "file:$((Resolve-Path .\dist\local-dsh-capy-0.2.0.tgz).Path)" --offline --ignore-scripts
+```
+
+适配版本是源码 **0.2.3-alpha.4** 与桌面 **0.2.2-rc.5**。桌面使用随附的 Host；改变项目工作目录不会切换运行时。普通 npm 版 `dsh` 的 `web` profile 不等于桌面的 `desktop` profile。不需要替换 `app.asar`、更改模型端点或另配模型密钥。
+
+## 操作
+
+以下是 **Capy Captain 对话中的命令**，不是 PowerShell 命令。
+
+| 输入 | 作用 |
+|---|---|
+| `/capy start <任务>` | 启动本根协作并将原文交给 Captain；普通自然语言同样可派工。 |
+| `/capy status` 或 `/capy status <key>` | 查看任务归属、状态及待决事项；带 key 时展开简报、报告和原生工具证据。不唤醒子级。 |
+| `/capy revisit <key> <补充要求>` | 在原 Crew 续办，而非生成一个新负责人；不能替代人的答复。 |
+| `/capy stop` 或 `/capy stop <key>` | 停止本根的 Capy 工作或对应子树。保留会话、报告及工作区文件。 |
+| `/capy resume` | 解除根的派工暂停，不会自动重跑任何任务；需要继续的工作再明确 revisit。 |
+| `/capy export <key> [report\|handoff]` | 通过 DSH 文件沙箱导出 `.dsh/capy/reports/` 或 `handoffs/` 下的新 Markdown；已有文件绝不覆写。没有可写沙箱则只提供 status 中的报告。 |
+
+`working` 记录进展，`needs_you` 向直属上级报告阻塞，`final` 交付本轮报告。**只有上级核对简报及原生证据并执行验收，工作项才是 `done`。** 需要真人决定时，Captain 在根会话发出 DSH 原生问答。跳过、拒绝、超时或模型声称“已经批准”均不等于同意。此插件不代用户提交、推送、发布或合并。
+
+## 0.2.0 的协作方式
+
+在 **Capy Captain** 里可以直接说：「本轮统一用中文写文档，记为团队约定。并行让两个 Crew 分别改 `docs/web/`、`docs/api/`，改完各自读回；等双方结束后再统一验证。」不用手动调用以下模型工具。
+
+- `capy_notes`：省略 `note` 读取；传入文本整体替换，空字符串清除，最多 6000 字符。默认 `scope: "captain"` 为个人笔记；`scope: "crew"` 为团队约定，随之后的派工及续接发送给下级。只有 Captain 可操作，笔记随根会话保存，既不跨根共享，也不代表审批。清空不会擦除历史消息，勿保存密钥。
+- `capy_wait`：有直属任务在运行时，等下一条输入或子级结束，默认 120 秒（可选 `seconds` 为 1–3600 的整数）。没有进行中的任务立即返回。插话、停止、取消、卸载都会结束等待；不吞消息，也不自动重派或验收。
+- `capy_dispatch`：`mode: "write"` 的简报可传 `write_scopes: ["docs/web"]`。只用相对于任务工作目录的文件或目录名（1–24 项），不支持绝对路径、通配符、`..` 和 `.git`。只读任务用 `mode: "read"`，省略 `write_scopes`；空数组不会获得写权限。
+
+当多个写者明确划分了不重叠的范围，才可在同一检出目录并行。执行时检查 `write`、`edit` 和补丁的每个目标（含移动目标）；限定范围时禁用 shell，修改后用 `read` 读回。允许继续委派的限定写者可以把范围内的一部分交给有明确范围的下级，在下级通过验收或被停止前，上级不可写该部分。需要命令验证时，等并行写者结束后派不限定范围的独占任务。不允许用后续无关的成功命令掩盖验证失败。
+
+## 能力和边界
+
+- 一个稳定的 `key` 对应一份简报、一个主要负责人及一个原生 Team 工作项。补充要求找原负责人。每批最多 10 份简报；返回每项接纳或拒绝原因，容量溢出不会伪称排队。默认最大绝对深度 3，运行容量由实际 DSH Host 控制。
+- 不同于云机器，普通 DSH 子级继承工作目录和沙箱。只读可以并发。未设置 `write_scopes` 的写任务仍独占实际检出目录；不同根会话之间同样检查冲突。Captain 可用简报的 `worktree` 指定**本会话已由 DSH 创建、仍在本地注册**的分支；不接受任意 `cwd`，不复制未提交文件。`paths` 是协作提示，不是字节级访问控制。写租约仅协调同一个 Host 的 Capy 任务，不锁住外部编辑器或第二个 DSH 进程。
+- 写者使用原生编辑工具；路径必须留在获准检出目录，拒绝链接、Git 元数据和嵌套仓库。前台 shell 验证要求有边界匹配的 DSH 沙箱，不为执行测试扩大权限。没有可用验证命令时要明确说明，而不能声称测试通过。只读角色没有 shell、写入或通用委派工具。
+- 工作报告保留子会话 ID、日志序号、工具执行结果、产物引用和阻塞项。写任务通常需要原生修改加随后读回或成功验证；确实无须修改时可明确报告 `outcome: no-change` 并给证据。工具成功是证据，不等于每条产品需求都正确，Captain 仍须比较验收条件。
+- 指定了 PR 时，验收依赖已配置的原生 Forge、派工时给定的 `targetBase` 和对应 head 的实际检查、评审及冲突状态；无凭据、快照不完整或状态过期时保持未核验。插件不安装 Forge、不触发外部评审或 CI。
+- 重启只对账，不重做。原生目录或归属不清时状态为 `uncertain`；请先查看原 Crew 与工作区，避免重复执行。使用 SDK/headless 需装配同一预设、Team、可继续的子会话与持久存储；不要依赖自定义 slash 字符串会自动被 SDK 识别。
+
+## 卸载与开发
+
+在**当初安装的同一个 profile** 的插件页禁用或移除 Capy；若 Host 要求重启，按提示操作。已保存的 Capy 会话恢复需要相应 preset，卸载不会清空个人历史、导出文件或 Git 分支。此包不修改 DSH 源码。
+
+开发者使用 Node.js 24，在仓库根目录运行。普通安装无需这些步骤。
+
+```powershell
+npm install --legacy-peer-deps --no-package-lock --ignore-scripts --no-audit
+```
+
+```powershell
+npm run package
+```
+
+`npm run package` 先执行 `npm test`，成功后生成 `dist/local-dsh-capy-0.2.0.tgz`，并输出 SHA-256。下面的验证使用独立临时配置；第一条通过桌面 CLI 离线安装、加载入口再卸载，第二条把安装包交给真实宿主测试协作和导出。
+
+```powershell
+node tests/integration/install.mjs 'D:\DeepSeek Harness 桌面版' .\dist\local-dsh-capy-0.2.0.tgz
+```
+
+```powershell
+node tests/integration/run.mjs --desktop 'D:\DeepSeek Harness 桌面版' --package .\dist\local-dsh-capy-0.2.0.tgz --check-export
+```
+
+`npm test` 重建 ESM 并运行离线状态/权限用例。运行时的 `dsh-scope`、`dsh-tools`、`dsh-llm` 必须由同一个 DSH Host 提供，不要将它们的私人副本塞进插件。构建使用 Node 的类型剥离；目标 DSH 源码另有其自身的 Node/pnpm 要求。真实 Loader、双版本及桌面测试在源码交付的 `tests/integration/`，仅以脚本响应替代在线模型。
+
+见 [行为映射](docs/parity.md)。
