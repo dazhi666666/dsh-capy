@@ -1,5 +1,7 @@
 # Capy for DeepSeek Harness
 
+> 另有[免构建独立版 1.0.0](standalone/README.md)及[本地安装包](standalone/dist/local-dsh-capy-1.0.0.tgz)。独立版使用 **Capy** 预设，与根目录实现共用 `@local/dsh-capy` 包名，请勿在同一配置中同时安装。下文说明根目录版本。
+
 Capy 把一项工作交给一个可以持续追问的 **Crew**。**Captain** 留在用户对话里讨论方案、派工和验收；Crew 默认自己调查、实现和验证，只有独立子任务值得拆分时才派 **Subagent**。三者是 DSH 的不同角色预设和真实会话，不是在同一段回复里扮演三个角色。
 
 ## 安装与第一次使用
