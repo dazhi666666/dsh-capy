@@ -2,19 +2,41 @@
 
 **English** | [中文](README.zh-CN.md)
 
-Capy lets you delegate work without leaving your conversation in DeepSeek Harness (DSH). The **Captain** stays in the chat to discuss the plan, assign tasks, and review results. Each **Crew** owns one task from investigation through implementation and verification. You can follow up with the same Crew, which can delegate independent subtasks to a **Subagent** when needed.
+## Desktop quick start
 
-Each role runs in a separate DSH session with its own preset and tools.
+**[Download Capy 0.2.0 (local-dsh-capy-0.2.0.tgz)](https://github.com/dazhi666666/dsh-capy/releases/download/v0.2.0/local-dsh-capy-0.2.0.tgz)**
 
-## Install and get started
+Use the `.tgz` file as downloaded. There's nothing to extract, build, or install separately. Capy uses your existing DeepSeek Harness (DSH) model settings and leaves your default agent unchanged. No extra API key is required.
 
-1. Download the [prebuilt package](dist/local-dsh-capy-0.2.0.tgz). In **Plugins → Add Plugin**, enter the absolute path to the downloaded file, then install and enable it. The package includes `lib/` and Zod, so you don't need to build anything or install npm dependencies. Keep the archive for recovery.
-2. Check that the plugin list shows `@local/dsh-capy/host` as active. Enabling the bundle alone isn't enough. **Start a blank root session** and select **Capy Captain**. You don't need to change your default preset. Crew and Subagent require a parent assignment, so don't select them for a root session.
-3. Describe a task in plain language or try `/capy start Add a --dry-run flag to the sample CLI and cover it with tests`. The first assignment initializes Team mode for this root session only. If you turn it off, you'll need to turn it back on manually. In the **Subagents** panel, expand a named Crew to inspect its work, ask a follow-up question, or stop it.
+> **Already using Standalone 1.0.0?** Both editions use the package name `@local/dsh-capy` but have different presets. Use separate profiles, or finish active tasks, keep the old package and configuration, and remove the standalone edition before switching. Restoring standalone sessions requires their original preset. Upgrading from the main 0.1.0 release preserves its presets and task storage format.
 
-**Upgrading:** This release upgrades the main 0.1.0 version and keeps its presets and task storage format. Standalone 1.0.0 uses the same package name (`@local/dsh-capy`) but different presets. Don't install both in the same profile. Before switching, finish any active assignments and keep the old package and configuration. Existing standalone sessions still need their original preset.
+### 1. Install and enable the plugin
 
-### Install from the command line
+1. Open DeepSeek Harness Desktop and go to **Plugins → Add plugin**. If prompted to choose a method, select **Install a third-party plugin**.
+2. In **Package name or address**, paste the **absolute path to the downloaded file**, not the download URL. For example, use `D:\Downloads\local-dsh-capy-0.2.0.tgz` if that's where you saved it.
+3. Click **Install → Enable now**. You can keep the app open while installing through the UI. If prompted to restart, fully quit and reopen Desktop. Keep the archive for recovery.
+
+### 2. Select Capy Captain
+
+Start a blank session and select **Capy Captain** from the agent presets before sending your first message. The other two presets, **Capy Crew** and **Capy Subagent**, are assigned automatically. You don't need to select them yourself.
+
+### 3. Verify the installation
+
+Enter this in the **Capy Captain chat**, not in a terminal:
+
+```text
+/capy status
+```
+
+A task status response confirms the plugin has loaded. An empty task list is normal on first use. If the preset or command is missing, check that `@local/dsh-capy/host` is active in the plugin list, then start a new session.
+
+## Assign your first task
+
+The **Captain** stays in the chat to discuss the plan, assign tasks, and review results. Each **Crew** owns one task from investigation through implementation and verification. You can follow up with the same Crew, which can delegate independent subtasks to a **Subagent** when needed. Each role runs in a separate DSH session with its own preset and tools.
+
+Describe a task in plain language or try `/capy start Add a --dry-run flag to the sample CLI and cover it with tests`. The first assignment initializes Team mode for this root session only. If you turn it off, you'll need to turn it back on manually. In the **Subagents** panel, expand a named Crew to inspect its work, ask a follow-up question, or stop it.
+
+## Command-line installation (optional)
 
 Use the CLI that belongs to the **target runtime**. Run these PowerShell examples from the repository root and adjust the installation paths to match your machine.
 
