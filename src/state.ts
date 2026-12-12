@@ -15,6 +15,8 @@ export const briefSchema = z
     acceptance: strings(600, 12).min(1),
     mode: z.enum(['read', 'write']),
     paths: strings(512).default([]),
+    // Absent on v0.1 briefs: a writer still requires an exclusive checkout.
+    write_scopes: z.array(z.string().min(1).max(512)).max(24).optional(),
     refs: strings(512).default([]),
     canDelegate: z.boolean().default(false),
     quick: z.boolean().default(false),
@@ -25,6 +27,12 @@ export const briefSchema = z
   })
   .strict()
 export const dispatchSchema = z.object({ briefs: z.array(briefSchema).min(1).max(10) }).strict()
+const noteText = z.string().trim().max(6000)
+export const notesSchema = z.object({
+  scope: z.enum(['captain', 'crew']).default('captain'),
+  note: noteText.optional(),
+}).strict()
+export const waitSchema = z.object({ seconds: z.number().int().min(1).max(3600).default(120) }).strict()
 export const keyInput = z.object({ key: keySchema }).strict()
 export const messageSchema = keyInput.extend({ text: text.max(8000) })
 export const reviewSchema = keyInput.extend({ verdict: z.enum(['accept', 'revise']), note: text.max(2000) })
@@ -104,6 +112,8 @@ export const rootSchema = z.object({
   id: text,
   paused: z.boolean(),
   teamStarted: z.boolean(),
+  // Optional so the existing v1 ledger can be read without migration.
+  notes: z.object({ captain: noteText.optional(), crew: noteText.optional() }).optional(),
   tasks: z.array(taskSchema),
 })
 export type Brief = z.infer<typeof briefSchema>

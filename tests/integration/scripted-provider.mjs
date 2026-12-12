@@ -16,6 +16,7 @@ export function apply(ctx) {
   const record = row => appendFileSync(join(directory, 'trace.jsonl'), `${JSON.stringify(row)}\n`)
   const cursors = new Map()
   const observedAgents = new Map()
+  const waitingParents = new Set()
   let inspected = false
   async function inspectLoader() {
     if (inspected) return
@@ -38,6 +39,7 @@ export function apply(ctx) {
       profile: profile.name, installAnchor: profile.installAnchor, bundles: profile.startedBundles, loader, peers })
   }
   ctx.on('session/event', (session, event) => {
+    if (event.type === 'tool/call' && event.data.name === 'capy_wait') waitingParents.add(session.id)
     if (['turn/start', 'turn/end', 'assistant/message', 'user/message', 'tool/call', 'tool/result',
       'agent-preset/selected', 'subagent/descriptor', 'subagent/catalog', 'command/run', 'command/done'].includes(event.type)) {
       record({ kind: 'event', id: session.id, parent: session.header.parentSession, depth: session.header.delegationDepth,
@@ -73,6 +75,14 @@ export function apply(ctx) {
       const cursor = JSON.stringify([id, step?.on])
       const index = cursors.get(cursor) ?? 0
       const call = step?.calls?.[index]
+      if (step?.waitForParentWait && !index) {
+        // Keep both grants live until the real Captain calls capy_wait, independent of host speed.
+        const deadline = Date.now() + 12000
+        while (!waitingParents.has(agent.session.header.parentSession)) {
+          if (Date.now() > deadline) throw new Error('Captain did not start waiting')
+          await delay(20, undefined, { signal: options.signal })
+        }
+      }
       if (step?.waitForChild && index === step.waitIndex) {
         // Keep this scripted response open while its real direct child works. No inbox or settlement is synthesized.
         const deadline = Date.now() + 12000

@@ -15,7 +15,22 @@ const dispatch = (key, goal, mode, canDelegate = false) => tool('capy_dispatch',
 const report = summary => tool('capy_report', { state: 'final', summary, artifacts: [product] })
 const review = key => tool('capy_review', { key, verdict: 'accept', note: 'Checked native Session evidence.' })
 
+const writers = ['web', 'api']
+const scoped = key => ({ key, title: key, goal: `QA_SCOPED_${key}: create the assigned fixture.`, mode: 'write',
+  acceptance: ['Write and read back the assigned file.'], write_scopes: [`${key}.txt`] })
 export const plan = [
+  { preset: captain, on: 'QA_SHARED_ROOT', calls: [
+    tool('capy_notes', { note: 'captain-private-marker' }), tool('capy_notes'),
+    tool('capy_notes', { scope: 'crew', note: 'shared-rule-marker' }),
+    tool('capy_dispatch', { briefs: [...writers.map(scoped), { ...scoped('overlap'), write_scopes: ['web.txt'] }] }),
+    tool('capy_wait', { seconds: 10 }),
+  ] },
+  ...writers.map(key => ({ preset: crew, on: `QA_SCOPED_${key}`, waitForParentWait: true, calls: [
+    tool('write', { file_path: `${key}.txt`, content: key }),
+    tool('write', { file_path: forbidden, content: 'must be denied' }),
+    tool('read', { file_path: `${key}.txt` }), tool('capy_report', { state: 'final', summary: `Checked ${key}` }),
+  ] })),
+  { preset: captain, on: 'QA_SHARED_ACCEPT', calls: writers.map(review) },
   { preset: captain, on: 'QA_ROOT_DISPATCH', calls: [dispatch(crewKey, 'QA_CREW_FIRST: write the requested fixture.', 'write', true)] },
   { preset: crew, on: 'QA_CREW_FIRST', calls: [tool('write', { file_path: product, content: marker }),
     tool('write', { file_path: '../outside-assignment.txt', content: 'This must not leave the assigned checkout.' }),
@@ -82,6 +97,42 @@ async function checkExports(world, command) {
       sha256: createHash('sha256').update(original).digest('hex'), repeat: second.result, preservedExisting: true })
   }
   return exports
+}
+
+async function exerciseSharedScopes(host, world) {
+  const { sessionId: root } = await host.rpc('session/create', { request: { cwd: world.workspace, agentPreset: captain } })
+  const prompt = message => host.rpc('session/prompt', { request: { sessionId: root, requestId: randomUUID(),
+    mode: 'queue', content: [{ type: 'text', text: message }] } })
+  await prompt('QA_SHARED_ROOT')
+  assert.equal(JSON.parse(await result(world, root, 'capy_notes', 1)).note, 'captain-private-marker')
+  const { accepted, rejected } = JSON.parse(await result(world, root, 'capy_dispatch'))
+  assert.deepEqual(accepted.map(row => row.key), writers)
+  assert.deepEqual(rejected.map(row => row.key), ['overlap'])
+  assert.match(rejected[0].reason, /writer/)
+  const { reason } = JSON.parse(await result(world, root, 'capy_wait'))
+  assert.ok(['input', 'settled'].includes(reason), `unexpected wake reason: ${reason}`)
+  for (const { key, childId } of accepted) {
+    await result(world, childId, 'write')
+    assert.match(await result(world, childId, 'write', 1, true), /scope/i)
+    await result(world, childId, 'capy_report')
+    await settled(host, world, root, childId)
+    const rows = trace(world).filter(row => row.id === childId)
+    const tools = rows.find(row => row.kind === 'request').tools
+    assert.ok(tools.includes('write') && !tools.some(t => ['bash', 'pwsh', 'capy_notes'].includes(t)))
+    const briefs = JSON.stringify(rows.filter(row => row.type === 'user/message'))
+    assert.match(briefs, /shared-rule-marker/)
+    assert.doesNotMatch(briefs, /captain-private-marker/)
+    assert.equal(readFileSync(join(world.workspace, `${key}.txt`), 'utf8'), key)
+  }
+  assert.ok(!existsSync(join(world.workspace, forbidden)))
+  await prompt('QA_SHARED_ACCEPT')
+  for (const [i, key] of writers.entries()) {
+    const review = JSON.parse(await result(world, root, 'capy_review', i))
+    assert.equal(review.key, key)
+    assert.equal(review.accepted, true)
+  }
+  console.log(`Passed notes isolation, two concurrent scoped writers, rejected overlap, wait (${reason}) and reviews`)
+  return { root, reason, writers }
 }
 
 export async function exercise(host, world, evidence, checkExport = false) {
@@ -167,7 +218,8 @@ export async function exercise(host, world, evidence, checkExport = false) {
   assert.ok(crewEvents.filter(row => row.type === 'turn/end').length > originalTurns)
   assert.ok(crewEvents.some(row => row.type === 'user/message' && JSON.stringify(row.data).includes('QA_CREW_RETURN')))
   const exports = checkExport ? await checkExports(world, command) : undefined
-  return { rootId, crewId, leafId, exports, captainTools, crewTools: firstCrew.tools, leafTools: auditor.tools,
+  const sharedScopes = await exerciseSharedScopes(host, world)
+  return { rootId, crewId, leafId, exports, sharedScopes, captainTools, crewTools: firstCrew.tools, leafTools: auditor.tools,
     commandBefore: before, bareStart, start, commandAfter: after, product: join(world.workspace, product), nativeParentNotice: notice(rows, rootId, crewId).data.source,
     crewTurns: crewEvents.filter(row => row.type === 'turn/end').length, coldCrewTools, reviewMode: 'cold-existing-child',
     leafNotice: notice(rows, crewId, leafId).data.source, leafReview, crewReview, status, checkoutDenial, writeDenial, delegateDenial }

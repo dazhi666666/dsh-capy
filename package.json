@@ -1,6 +1,6 @@
 {
   "name": "@local/dsh-capy",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "private": true,
   "type": "module",
   "description": "Capy 的 Captain / Crew / Subagent 协作流程，基于 DeepSeek Harness 原生会话与任务板。",
@@ -23,6 +23,7 @@
   "bundleDependencies": ["zod"],
   "scripts": {
     "build": "node scripts/build.mjs",
-    "test": "node scripts/build.mjs && node --test tests/*.test.mjs"
+    "test": "node scripts/build.mjs && node --test tests/*.test.mjs",
+    "package": "npm test && node scripts/pack.mjs"
   }
 }

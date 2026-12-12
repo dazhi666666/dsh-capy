@@ -127,6 +127,7 @@ export function harness(test) {
       session: s,
       root: parent ? (parent.root ?? parent) : null,
       status: 'idle',
+      inbox: { nextStep: [] },
       whenIdle: async () => {},
     }
     s.agent = a

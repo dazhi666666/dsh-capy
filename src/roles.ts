@@ -1,5 +1,6 @@
 import type { Context } from '@deepseek-ai/cordis'
 import type { Agent } from '@deepseek-ai/dsh-agent'
+import type {} from '@deepseek-ai/dsh-agent-preset-registry' // augments Session events with preset selection
 import type { CommandInvocation, CommandResult } from '@deepseek-ai/dsh-commands'
 import { createUserMessage } from '@deepseek-ai/dsh-llm'
 import { scopeOf, scopeParentOf } from '@deepseek-ai/dsh-scope'
@@ -10,7 +11,7 @@ export const name = 'capy-roles'
 // Keep the guard alive (and deny access) even if the host service unloads.
 export const inject = ['agents', 'tools', 'systemPrompt']
 
-type Access = { role: Role | null; active: boolean; writable: boolean; canDelegate: boolean; canManage?: boolean }
+type Access = { role: Role | null; active: boolean; writable: boolean; scoped?: boolean; canDelegate: boolean; canManage?: boolean }
 type Input = Record<string, unknown>
 type Action = keyof typeof specs
 type CommandAction = 'start' | 'status' | 'stop' | 'revisit' | 'resume' | 'export'
@@ -18,7 +19,7 @@ type Host = {
   access(agent: Agent): Access
   catalogAccess?(agent: Agent): Access
   ready?(agent: Agent): void | Promise<void>
-  authorizeWrite?(agent: Agent, toolName: string, args: unknown, signal: AbortSignal): void | Promise<void>
+  authorizeWrite?(agent: Agent, toolName: string, args: unknown, signal: AbortSignal): Promise<() => void>
   run(action: Action | CommandAction, agent: Agent, input: Input, signal: AbortSignal): unknown
 }
 
@@ -36,6 +37,7 @@ const brief = obj({
   key, title: text('Short title for this one owner.'), goal: text('Outcome this owner must deliver.'),
   exclude: text('Explicitly out of scope.'), acceptance: list(text('Observable pass condition.'), 'At least one concrete acceptance check.'),
   mode: choice('read', 'write'), paths: list(text('Path or area.'), 'Advisory ownership boundaries, not a sandbox or a choice of checkout.'),
+  write_scopes: list(text('Literal file or directory relative to the assigned working directory.'), 'Optional for write mode. Use nonempty, disjoint scopes to work concurrently with native file tools only (no shell). Omit for exclusive checkout with sandboxed validation. No globs or parent traversal.'),
   refs: list(text('Reference.'), 'Existing local files or other evidence to consult.'),
   canDelegate: { type: 'boolean', description: 'Request narrowly scoped child delegation; defaults to false and cannot exceed the parent grant.' },
   quick: { type: 'boolean', description: 'Captain only: use a non-delegating read-only Subagent for a small check instead of a Crew owner.' },
@@ -48,6 +50,12 @@ const brief = obj({
 const specs = {
   dispatch: { description: 'Assign 1–10 bounded briefs to their owners. Captain assigns Crew by default. Only an authorized parent may subdivide work. Inspect both accepted and rejected entries.', parameters: obj({ briefs: list(brief, 'One brief per independent owner; reuse the same key for the same work.') }, ['briefs']) },
   status: { description: 'Inspect this actor’s visible assignments without waking anyone. Pass a key for the brief, evidence and review state.', parameters: obj({ key }) },
+  notes: { description: 'Captain only. Read or replace notes for this root. Private captain notes are never sent to children. The crew agreement accompanies future dispatches and revisits, without granting access. Never store secrets.', parameters: obj({
+    scope: choice('captain', 'crew'), note: text('Omit to read. Supply up to 6000 characters to replace, or an empty string to clear. Scope defaults to captain.'),
+  }) },
+  wait: { description: 'When only direct children are still working, wait for their completion or new input without polling. Does not consume the inbox. Timeout is not failure or approval.', parameters: obj({
+    seconds: { type: 'integer', description: 'Wait 1–3600 seconds; default 120.' },
+  }) },
   revisit: { description: 'Send a correction or new instruction to the original owner of an existing assignment. Does not answer a human decision or resume a stopped root.', parameters: obj({ key, text: text('Specific follow-up for the same owner.') }, ['key', 'text']) },
   report: { description: 'Report your own assignment. working continues the turn; final hands evidence back for review; needs_you names a real blocker. A successful final or needs_you ends this turn, not the task.', parameters: obj({
     state: choice('working', 'final', 'needs_you'), summary: text('Outcome or blocker; separate observations, checks and unverified claims.'),
@@ -62,15 +70,16 @@ const specs = {
 }
 
 const reads = ['read', 'read_image', 'glob', 'grep']
-const writes = ['write', 'edit', 'apply_patch', process.platform === 'win32' ? 'pwsh' : 'bash']
-const managers = ['capy_revisit', 'capy_review', 'capy_stop']
+const fileWrites = ['write', 'edit', 'apply_patch']
+const writes = [...fileWrites, process.platform === 'win32' ? 'pwsh' : 'bash']
+const managers = ['capy_revisit', 'capy_review', 'capy_stop', 'capy_wait']
 const noAccess: Access = { role: null, active: false, writable: false, canDelegate: false }
 
 function allowed(role: Role, access: Access): string[] {
   if (access.role !== role || access.active !== true) return []
   return [...(role === 'captain' ? [] : reads), 'capy_status',
-    ...(role === 'captain' ? ['capy_decision'] : ['capy_report']),
-    ...(role !== 'captain' && access.writable === true ? writes : []),
+    ...(role === 'captain' ? ['capy_decision', 'capy_notes'] : ['capy_report']),
+    ...(role !== 'captain' && access.writable === true ? (access.scoped ? fileWrites : writes) : []),
     ...(access.canDelegate === true ? ['capy_dispatch'] : []),
     ...(role === 'captain' || access.canManage === true || access.canDelegate === true ? managers : []),
   ]
@@ -157,9 +166,14 @@ export async function apply(ctx: Context, config: { role: Role }): Promise<void>
       const h = host()
       if (!exec.agent || typeof h?.authorizeWrite !== 'function') throw new Error('Capy: checkout write authorization is unavailable.')
       exec.signal.throwIfAborted()
-      await h.authorizeWrite(exec.agent, exec.name, exec.arguments, exec.signal)
-      exec.signal.throwIfAborted()
-      accessFor(exec.agent, exec.name)
+      const release = await h.authorizeWrite(exec.agent, exec.name, exec.arguments, exec.signal)
+      try {
+        exec.signal.throwIfAborted()
+        accessFor(exec.agent, exec.name)
+        return await next()
+      } finally {
+        release()
+      }
     }
     return next()
   })
@@ -193,7 +207,7 @@ export async function apply(ctx: Context, config: { role: Role }): Promise<void>
           if (action === 'report' && (input.state === 'final' || input.state === 'needs_you')) exec.concludeTurn()
           return result
         } finally {
-          if (action !== 'status') ctx.emit('capy/access-changed')
+          if (!['status', 'wait', 'notes'].includes(action)) ctx.emit('capy/access-changed')
         }
       },
     }
@@ -266,7 +280,7 @@ export async function apply(ctx: Context, config: { role: Role }): Promise<void>
     if (!disposed) for (const agent of ctx.agents.list()) if (scopeParentOf(agent) === mount || bindings.has(agent)) refresh(agent)
   }
   ctx.effect(() => () => { disposed = true; for (const agent of bindings.keys()) forget(agent) }, 'capy: agent masks and root commands')
-  ctx.on('agent/created', ({ agent }) => { refresh(agent) })
+  ctx.on('agent/created', ({ agent }) => { refresh(agent); return undefined })
   ctx.on('agent/disposed', ({ agent }) => { forget(agent) }, { global: true })
   // Selection is announced in the NEW scope. The old scope must release its
   // Agent-owned mask too. A creation-header preset cannot answer this question.

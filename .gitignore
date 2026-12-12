@@ -1,5 +1,7 @@
 node_modules/
+/lib/
 coverage/
 *.log
 *.tgz
+!/dist/local-dsh-capy-0.2.0.tgz
 .DS_Store
