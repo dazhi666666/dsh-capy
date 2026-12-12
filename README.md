@@ -8,8 +8,6 @@
 
 Use the `.tgz` file as downloaded. There's nothing to extract, build, or install separately. Capy uses your existing DeepSeek Harness (DSH) model settings and leaves your default agent unchanged. No extra API key is required.
 
-> **Already using Standalone 1.0.0?** Both editions use the package name `@local/dsh-capy` but have different presets. Use separate profiles, or finish active tasks, keep the old package and configuration, and remove the standalone edition before switching. Restoring standalone sessions requires their original preset. Upgrading from the main 0.1.0 release preserves its presets and task storage format.
-
 ### 1. Install and enable the plugin
 
 1. Open DeepSeek Harness Desktop and go to **Plugins → Add plugin**. If prompted to choose a method, select **Install a third-party plugin**.
